@@ -1,15 +1,8 @@
-import os
 import requests
-import psycopg2
 from pgvector.psycopg2 import register_vector
+from database import get_connection
 
-DB_CONFIG = {
-    "host": os.getenv("POSTGRES_HOST"),
-    "port": os.getenv("POSTGRES_PORT"),
-    "database": os.getenv("POSTGRES_DB"),
-    "user": os.getenv("POSTGRES_USER"),
-    "password": os.getenv("POSTGRES_PASSWORD")
-}
+connection = get_connection()
 
 OLLAMA_URL = "http://localhost:11434/api/embed"
 MODEL = "nomic-embed-text"
@@ -39,7 +32,6 @@ def generate_embedding(text):
     return response.json()["embeddings"][0]
 
 def store_documents():
-    connection = psycopg2.connect(**DB_CONFIG)
     register_vector(connection)
 
     try:
